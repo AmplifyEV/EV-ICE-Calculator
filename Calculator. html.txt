@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amplify EV Savings Calculator</title>
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f7f8;
+        margin: 0;
+        padding: 0;
+    }
+    .header {
+        background: #00A0A0;
+        padding: 20px;
+        text-align: center;
+        color: white;
+    }
+    .header img {
+        height: 70px;
+        margin-bottom: 10px;
+    }
+    .container {
+        max-width: 700px;
+        margin: 30px auto;
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+        margin-top: 0;
+        color: #333;
+    }
+    label {
+        font-weight: bold;
+        display: block;
+        margin-top: 15px;
+    }
+    input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 6px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+    .results {
+        margin-top: 25px;
+        padding: 20px;
+        background: #e8f9f6;
+        border-left: 5px solid #00A0A0;
+        border-radius: 8px;
+    }
+    .result-item {
+        margin-bottom: 10px;
+    }
+    .pdf-btn {
+        margin-top: 20px;
+        padding: 12px 20px;
+        background: #00A0A0;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAkACQAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoFBQUFBQoIBwoKCgoLDAwMDhEMDQ4QEBERExkZGxsbHBoaHB8fHx8f/2wBDAQMEBAUEBQkFBQkOHQ0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0f/wAARCADIAMgDASIAAhEBAxEB/8QAGwAAAgMBAQEAAAAAAAAAAAAAAAECBAMFBgf/xABDEAACAgEDAgMFBQYGAQMFAQAAAQIRAwQhEjFBUQUiYXGBBhMykaGx0dKh8EJicpLh8RYkM0NTgqKyFTOzwv/EABoBAAMBAQEBAAAAAAAAAAAAAAABAgMEBQb/xAAwEQACAgEDAwIEBwEBAAAAAAAAAQIRAwQhEjETQVEiMmFxgTJCkaHB8BRCUmL/2gAMAwEAAhEDEQA/APqgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSbGRpNZoS7rfG1sg==
+" alt="Amplify EV Logo">
+    <h1>EV vs ICE Savings Calculator</h1>
+</div>
+
+<div class="container">
+    <h2>Enter Your Fleet Details</h2>
+
+    <label>Annual Mileage (per vehicle)</label>
+    <input type="number" id="mileage" value="12000">
+
+    <label>Fuel Cost per Litre (£)</label>
+    <input type="number" id="fuelCost" value="1.55" step="0.01">
+
+    <label>ICE Fuel Efficiency (miles per litre)</label>
+    <input type="number" id="iceEfficiency" value="10">
+
+    <label>Electricity Cost per kWh (£)</label>
+    <input type="number" id="electricityCost" value="0.30" step="0.01">
+
+    <label>EV Efficiency (kWh per mile)</label>
+    <input type="number" id="evEfficiency" value="0.28" step="0.01">
+
+    <label>Number of Vehicles</label>
+    <input type="number" id="vehicles" value="10">
+
+    <div class="results">
+        <div class="result-item"><strong>ICE Annual Cost:</strong> £<span id="iceCost">0</span></div>
+        <div class="result-item"><strong>EV Annual Cost:</strong> £<span id="evCost">0</span></div>
+        <div class="result-item"><strong>Annual Savings:</strong> £<span id="savings">0</span></div>
+        <div class="result-item"><strong>CO₂ Saved (kg):</strong> <span id="co2">0</span> kg</div>
+    </div>
+
+    <button class="pdf-btn" onclick="exportPDF()">Download PDF Summary</button>
+</div>
+
+<script>
+const logoBase64 = `data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAkACQAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoFBQUFBQoIBwoKCgoLDAwMDhEMDQ4QEBERExkZGxsbHBoaHB8fHx8f/2wBDAQMEBAUEBQkFBQkOHQ0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0f/wAARCADIAMgDASIAAhEBAxEB/8QAGwAAAgMBAQEAAAAAAAAAAAAAAAECBAMFBgf/xABDEAACAgEDAg
